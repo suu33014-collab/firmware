@@ -17,7 +17,7 @@
 static DeviceButtons buttonsCfg() { return DeviceButtons{UP_BTN, DW_BTN, SEL_BTN}; }
 #endif
 
-CYD28_TouchR touch(-1, 2, 7, 10);
+CYD28_TouchR touch(320, 240);
 
 /***************************************************************************************
 ** Function name: _setup_gpio()
