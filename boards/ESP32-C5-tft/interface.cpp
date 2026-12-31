@@ -8,9 +8,9 @@
 #include <interface.h>
 
 #ifdef HAS_3_BUTTONS
-#define UP_BTN 0
-#define SEL_BTN 28
-#define DW_BTN 1
+#define UP_BTN 26
+#define SEL_BTN 4
+#define DW_BTN 3
 #endif
 
 #ifdef HAS_3_BUTTONS
@@ -19,23 +19,17 @@ static DeviceButtons buttonsCfg() { return DeviceButtons{UP_BTN, DW_BTN, SEL_BTN
 
 CYD28_TouchR touch(320, 240);
 
-/***************************************************************************************
-** Function name: _setup_gpio()
-** Location: main.cpp
-** Description:   initial setup for the device
-***************************************************************************************/
 void _setup_gpio() {
-    bruceConfigPins.i2c_bus = {(gpio_num_t)4, (gpio_num_t)5}; // sda, scl (Grove)
-    bruceConfigPins.rfTx = 4;
-    bruceConfigPins.rfRx = 5;
-    bruceConfigPins.irTx = 3;
-    bruceConfigPins.irRx = 26;
-    bruceConfigPins.rotation = 3;
-    bruceConfigPins.uart_bus = {(gpio_num_t)12, (gpio_num_t)11}; // rx, tx
-    bruceConfigPins.gps_bus = {(gpio_num_t)4, (gpio_num_t)5};    // rx, tx
-    bruceConfigPins.badusb_bus = {(gpio_num_t)4, (gpio_num_t)5}; // rx, tx (CH9329)
+    bruceConfigPins.i2c_bus = {(gpio_num_t)11, (gpio_num_t)12};
+    bruceConfigPins.rfTx = GPIO_NUM_NC;
+    bruceConfigPins.rfRx = GPIO_NUM_NC;
+    bruceConfigPins.irTx = GPIO_NUM_NC;
+    bruceConfigPins.irRx = GPIO_NUM_NC;
+    bruceConfigPins.rotation = 1;
+    bruceConfigPins.uart_bus = {(gpio_num_t)12, (gpio_num_t)11};
+    bruceConfigPins.gps_bus = {(gpio_num_t)12, (gpio_num_t)11};
+    bruceConfigPins.badusb_bus = {(gpio_num_t)12, (gpio_num_t)11};
 
-    // عزل جميع الوحدات الجانبية عن أرجل الشاشة (CS=8, DC=9, SCK=10) لمنع تجمد الشاشة بعد Booting
     bruceConfigPins.outer_bus = {(gpio_num_t)10, (gpio_num_t)2, (gpio_num_t)7, GPIO_NUM_NC};
     bruceConfigPins.PN532_bus = {(gpio_num_t)10, (gpio_num_t)2, (gpio_num_t)7, GPIO_NUM_NC};
     bruceConfigPins.CC1101_bus = {
@@ -67,31 +61,17 @@ void _setup_gpio() {
 #endif
 
 #ifdef ILI9341_DRIVER
-    bruceConfig.colorInverted = 0;
+    bruceConfig.colorInverted = 1;
 #endif
 }
 
-/***************************************************************************************
-** Function name: _post_setup_gpio()
-** Location: main.cpp
-** Description:   second stage gpio setup to make a few functions work
-***************************************************************************************/
 void _post_setup_gpio() {
     hal_bright_attach(TFT_BL);
     hal_bright_set(TFT_BL, 100);
 }
 
-/*********************************************************************
-** Function: setBrightness
-** location: settings.cpp
-** set brightness value
-**********************************************************************/
 void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
 
-/*********************************************************************
-** Function: InputHandler
-** Handles the variables PrevPress, NextPress, SelPress, AnyKeyPress and EscPress
-**********************************************************************/
 void InputHandler(void) {
     static unsigned long tm = 0;
     if (millis() - tm < 200 && !LongPress) return;
@@ -101,16 +81,5 @@ void InputHandler(void) {
 #endif
 }
 
-/*********************************************************************
-** Function: powerOff
-** location: mykeyboard.cpp
-** Turns off the device (or try to)
-**********************************************************************/
 void powerOff() {}
-
-/*********************************************************************
-** Function: checkReboot
-** location: mykeyboard.cpp
-** Btn logic to turnoff the device (name is odd btw)
-**********************************************************************/
 void checkReboot() {}
